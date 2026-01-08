@@ -1,7 +1,51 @@
-# About
+# AIProxySwift
 
-Use this library to adopt AI APIs in your app. Swift clients for the following providers are
-included:
+<p>
+  <img src="https://img.shields.io/badge/swift-5.9+-orange" alt="swift 5.9+">
+  <img src="https://img.shields.io/badge/platforms-iOS%20%7C%20macOS%20%7C%20visionOS%20%7C%20watchOS-blue" alt="platforms: iOS, macOS, visionOS, watchOS">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="license: MIT">
+</p>
+
+## Why use this library?
+
+`AIProxySwift` makes it easy to integrate top AI providers into your native apps.
+
+- **Simple & Consistent API:** A unified interface for providers like OpenAI, Gemini, Anthropic, and more. Stop wasting time learning the nuances of each provider's API.
+- **Secure by Default:** Ship your app with confidence. Requests can be routed through the optional [AIProxy](https://www.aiproxy.com) backend to protect your API keys and prevent billing attacks.
+- **Full Feature Support:** Access advanced features like streaming, vision, image generation, function calling, and structured outputs.
+- **Built for Apple Ecosystem:** Designed from the ground up for modern Swift, with support for iOS, macOS, visionOS, and watchOS.
+
+This library is perfect for developers who want to:
+- Prototype AI features quickly.
+- Build production-ready apps with best-in-class security.
+- Support a "bring your own key" (BYOK) model for their users.
+- Switch between different AI models and providers with minimal code changes.
+
+## Feature Matrix
+
+| Provider | Chat | Streaming | Vision / Multimodal | Image Generation | Function Calling / Tools | Other |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **OpenAI** | ✅ | ✅ | ✅ | ✅ | ✅ | Transcription, Embeddings, Moderation, TTS |
+| **Gemini** | ✅ | ✅ | ✅ | ✅ | ✅ | File Upload/Deletion, Grounding |
+| **Anthropic** | ✅ | ✅ | ✅ | ❌ | ✅ | PDF Processing |
+| **Stability AI**| ❌ | ❌ | ❌ | ✅ | ❌ | |
+| **DeepL** | ❌ | ❌ | ❌ | ❌ | ❌ | Translation |
+| **Together AI** | ✅ | ✅ | ❌ | ❌ | ✅ | JSON Mode |
+| **Replicate** | ✅ | ❌ | ✅ | ✅ | ❌ | Custom Models, Fine-tuning |
+| **ElevenLabs**| ❌ | ❌ | ❌ | ❌ | ❌ | Text-to-Speech, Speech-to-Speech |
+| **Fal** | ❌ | ❌ | ❌ | ✅ | ❌ | Model Training |
+| **Groq** | ✅ | ✅ | ❌ | ❌ | ❌ | Transcription |
+| **Perplexity** | ✅ | ✅ | ❌ | ❌ | ❌ | |
+| **Mistral** | ✅ | ✅ | ❌ | ❌ | ❌ | OCR |
+| **EachAI** | ❌ | ❌ | ❌ | ✅ | ❌ | Video Generation, Workflows |
+| **OpenRouter**| ✅ | ✅ | ✅ | ❌ | ✅ | Model Fallbacks, Structured Outputs |
+| **DeepSeek** | ✅ | ✅ | ❌ | ❌ | ❌ | Reasoning |
+| **Fireworks AI**| ✅ | ✅ | ❌ | ❌ | ❌ | Reasoning |
+| **Brave** | ❌ | ❌ | ❌ | ❌ | ❌ | Web Search |
+
+## Supported Providers
+
+Swift clients for the following providers are included:
 
 - OpenAI
 - Gemini
@@ -140,6 +184,39 @@ app that depends on it:
 If you do that, then you can modify the source to AIProxySwift right from within your Xcode project for your app.
 Once you're happy with your changes, open a PR here.
 
+## Configuration
+
+Before making requests, you need to configure the service. You can either connect directly to the provider's API (ideal for prototyping or "bring your own key" scenarios) or use the secure AIProxy backend to protect your credentials in production.
+
+### Direct Connection (BYOK)
+Use this method if you are building an app where your users provide their own API keys.
+
+```swift
+// Example for OpenAI
+let openAIService = AIProxy.openAIDirectService(
+    unprotectedAPIKey: "user-provided-openai-key"
+)
+
+// Example for Gemini
+let geminiService = AIProxy.geminiDirectService(
+    unprotectedAPIKey: "user-provided-gemini-key"
+)
+
+// ... and so on for other providers
+```
+
+### Protected Connection (AIProxy)
+For production apps where you are using your own API keys, we strongly recommend routing requests through AIProxy to keep your keys secure and your costs under control.
+
+```swift
+// Get your partial key and service URL from the AIProxy dashboard
+let service = AIProxy.openAIService(
+    partialKey: "your-aiproxy-partial-key",
+    serviceURL: "your-aiproxy-service-url"
+)
+```
+Once configured, you can use the `service` object to make API calls as shown in the examples below.
+
 # Example usage
 
 Along with the snippets below, which you can copy and paste into your Xcode project, we also
@@ -172,16 +249,7 @@ offer full demo apps to jump-start your development. Please see the [AIProxyBoot
 ```swift
     import AIProxy
 
-    /* Uncomment for BYOK use cases */
-    // let openAIService = AIProxy.openAIDirectService(
-    //     unprotectedAPIKey: "your-openai-key"
-    // )
-
-    /* Uncomment for all other production use cases */
-    // let openAIService = AIProxy.openAIService(
-    //     partialKey: "partial-key-from-your-developer-dashboard",
-    //     serviceURL: "service-url-from-your-developer-dashboard"
-    // )
+    // See the Configuration section above for how to initialize openAIService
 
     do {
         let response = try await openAIService.chatCompletionRequest(body: .init(
